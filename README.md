@@ -56,7 +56,7 @@ pip install -r requirements.txt
    # OPENAI_API_KEY=your_openai_api_key_here
 
    # Optional: Custom RPC endpoints
-   # CUSTOM_RPCS=1:https://eth-mainnet.g.alchemy.com/v2/YOUR_KEY,137:https://polygon-rpc.com
+   # CUSTOM_RPCS=1:https://eth-mainnet.g.alchemy.com/v2/YOUR_KEY,11155111:https://sepolia.infura.io/v3/YOUR_KEY
    ```
 
 3. **Get API Keys:**
@@ -155,23 +155,17 @@ Transaction Analyzer follows a three-step process to provide comprehensive trans
 
 ## 🌐 Supported Chains
 
-The tool includes default RPC endpoints for major EVM chains:
+The tool includes default RPC endpoints for Ethereum networks:
 
 | Chain | Chain ID | Network |
 |-------|----------|---------|
 | Ethereum | 1 | Mainnet |
-| Goerli | 5 | Testnet |
-| Optimism | 10 | Mainnet |
-| BSC | 56 | Mainnet |
-| Polygon | 137 | Mainnet |
-| Arbitrum | 42161 | Mainnet |
-| Avalanche | 43114 | Mainnet |
-| Base | 8453 | Mainnet |
+| Sepolia | 11155111 | Testnet |
 
 You can add custom RPC endpoints via the `CUSTOM_RPCS` environment variable:
 
 ```env
-CUSTOM_RPCS=1:https://eth-mainnet.g.alchemy.com/v2/YOUR_KEY,137:https://polygon-rpc.com
+CUSTOM_RPCS=1:https://eth-mainnet.g.alchemy.com/v2/YOUR_KEY,11155111:https://sepolia.infura.io/v3/YOUR_KEY
 ```
 
 ## 📁 Project Structure

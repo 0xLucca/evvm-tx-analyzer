@@ -10,16 +10,9 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
-# Default RPC endpoints for common chains
+# Default RPC endpoints for Ethereum networks
 DEFAULT_RPC_MAPPING: Dict[int, str] = {
     1: "https://eth.llamarpc.com",  # Ethereum Mainnet
-    5: "https://eth-goerli.g.alchemy.com/v2/demo",  # Goerli Testnet
-    10: "https://optimism.llamarpc.com",  # Optimism
-    56: "https://bsc-dataseed.binance.org",  # BSC
-    137: "https://polygon.llamarpc.com",  # Polygon
-    42161: "https://arbitrum.llamarpc.com",  # Arbitrum
-    43114: "https://avalanche.public-rpc.com",  # Avalanche
-    8453: "https://base.llamarpc.com",  # Base
     11155111: "https://0xrpc.io/sep",  # Sepolia Testnet
 }
 
