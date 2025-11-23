@@ -86,12 +86,25 @@ class TransactionSummary(BaseModel):
     """Summary of transaction details."""
     
     hash: str
-    from_address: str = Field(..., alias="from")
-    to_address: Optional[str] = Field(None, alias="to")
+    from_address: str
+    to_address: Optional[str] = None
     value: str
     gas_used: int
     status: str
     block_number: int
+    
+    class Config:
+        json_schema_extra = {
+            "example": {
+                "hash": "0x...",
+                "from_address": "0x...",
+                "to_address": "0x...",
+                "value": "0",
+                "gas_used": 41309,
+                "status": "Success",
+                "block_number": 23858193,
+            }
+        }
 
 
 class TransactionAnalysisResponse(BaseModel):
@@ -137,18 +150,6 @@ class ErrorResponse(BaseModel):
     error: str
     detail: Optional[str] = None
     status_code: int = Field(default=400, description="HTTP status code")
-
-
-class TransactionSummary(BaseModel):
-    """Summary of transaction details."""
-    
-    hash: str
-    from_address: str = Field(..., alias="from")
-    to_address: Optional[str] = Field(None, alias="to")
-    value: str
-    gas_used: int
-    status: str
-    block_number: int
 
 
 @app.get(
