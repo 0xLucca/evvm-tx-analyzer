@@ -13,6 +13,7 @@ def analyze_transaction(
     chain_id: int,
     tx_hash: str,
     block_number: Optional[int] = None,
+    contract_overrides: Optional[Dict[str, Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
     """
     Analyze a transaction and return a human-readable interpretation.
@@ -26,6 +27,14 @@ def analyze_transaction(
         chain_id: The chain ID where the transaction exists
         tx_hash: The transaction hash to analyze
         block_number: Optional block number to simulate at (defaults to transaction's block)
+        contract_overrides: Optional dictionary mapping contract addresses to override parameters.
+            Format: {
+                "0xContractAddress": {
+                    "storage": {"0xSlot": "0xValue", ...},
+                    "code": "0xBytecode",
+                    "balance": "0xBalance"
+                }
+            }
         
     Returns:
         Dictionary containing:
@@ -43,6 +52,18 @@ def analyze_transaction(
         >>> result = analyze_transaction(chain_id=1, tx_hash="0x1234...")
         >>> print(result["interpretation"])
         "This transaction transferred 1 ETH from 0xABC... to 0xDEF..."
+        
+    Example with contract overrides:
+        >>> overrides = {
+        ...     "0x6b175474e89094c44da98b954eedeac495271d0f": {
+        ...         "storage": {"0x0": "0x1"}  # Override storage slot 0
+        ...     }
+        ... }
+        >>> result = analyze_transaction(
+        ...     chain_id=1,
+        ...     tx_hash="0x1234...",
+        ...     contract_overrides=overrides
+        ... )
     """
     if not chain_id or chain_id <= 0:
         raise ValueError(f"Invalid chain_id: {chain_id}")
@@ -66,6 +87,7 @@ def analyze_transaction(
             chain_id=chain_id,
             tx_hash=tx_hash,
             block_number=block_number,
+            contract_overrides=contract_overrides,
         )
     except requests.RequestException:
         # Fallback to manual transaction construction if hash simulation fails
@@ -73,6 +95,7 @@ def analyze_transaction(
             chain_id=chain_id,
             tx_data=tx_data,
             block_number=block_number,
+            contract_overrides=contract_overrides,
         )
     
     # Step 3: Generate AI interpretation (required)

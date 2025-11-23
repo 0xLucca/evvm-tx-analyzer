@@ -5,7 +5,7 @@ Command-line interface for transaction analyzer.
 import argparse
 import json
 import sys
-from typing import Optional
+from typing import Optional, Dict, Any
 
 from tx_analyzer.analyzer import analyze_transaction
 
@@ -40,14 +40,34 @@ def main():
         default="text",
         help="Output format (default: text)",
     )
+    parser.add_argument(
+        "--contract-overrides",
+        type=str,
+        default=None,
+        help="Path to JSON file containing contract overrides. Format: {\"0xAddress\": {\"storage\": {\"0xSlot\": \"0xValue\"}, \"code\": \"0xBytecode\", \"balance\": \"0xBalance\"}}",
+    )
     
     args = parser.parse_args()
+    
+    # Parse contract overrides if provided
+    contract_overrides: Optional[Dict[str, Dict[str, Any]]] = None
+    if args.contract_overrides:
+        try:
+            with open(args.contract_overrides, "r") as f:
+                contract_overrides = json.load(f)
+        except FileNotFoundError:
+            print(f"Error: Contract overrides file not found: {args.contract_overrides}", file=sys.stderr)
+            sys.exit(1)
+        except json.JSONDecodeError as e:
+            print(f"Error: Invalid JSON in contract overrides file: {str(e)}", file=sys.stderr)
+            sys.exit(1)
     
     try:
         result = analyze_transaction(
             chain_id=args.chain_id,
             tx_hash=args.tx_hash,
             block_number=args.block_number,
+            contract_overrides=contract_overrides,
         )
         
         if args.output == "json":

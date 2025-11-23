@@ -24,7 +24,7 @@
 
 ```bash
 # Clone the repository
-git clone <repository-url>
+git clone https://github.com/feliam/evvm_analyzer.git
 cd tx_analyzer
 
 # Create virtual environment
@@ -76,6 +76,9 @@ python -m tx_analyzer.main --chain-id 1 --tx-hash 0x... --block-number 18500000
 
 # JSON output
 python -m tx_analyzer.main --chain-id 1 --tx-hash 0x... --output json
+
+# Example: Analyze a preRegistrationUsername transaction on Sepolia (EVVM Name Service)
+python3 -m tx_analyzer.main --chain-id 11155111 --tx-hash 0x28b877c2be8bfb743c80274a4b18984b25c0c68269879c4c0045c747cce2d8eb
 ```
 
 #### Python API

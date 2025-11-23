@@ -5,7 +5,7 @@ Provides REST API endpoints for analyzing Ethereum transactions with automatic
 documentation at /docs and /redoc.
 """
 
-from typing import Optional
+from typing import Optional, Dict, Any
 from fastapi import FastAPI, HTTPException, Query, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -64,12 +64,33 @@ app.add_middleware(
 
 
 # Request/Response models
+class ContractOverride(BaseModel):
+    """Model for contract state override parameters."""
+    
+    storage: Optional[Dict[str, str]] = Field(
+        None,
+        description="Storage slot overrides (slot -> value mapping, both hex strings)"
+    )
+    code: Optional[str] = Field(
+        None,
+        description="Contract bytecode override (hex string starting with 0x)"
+    )
+    balance: Optional[str] = Field(
+        None,
+        description="Contract balance override (hex string or integer)"
+    )
+
+
 class TransactionAnalysisRequest(BaseModel):
     """Request model for transaction analysis."""
     
     chain_id: int = Field(..., description="Chain ID (e.g., 1 for Ethereum mainnet)", ge=1)
     tx_hash: str = Field(..., description="Transaction hash (must start with 0x)", min_length=66, max_length=66)
     block_number: Optional[int] = Field(None, description="Optional block number to simulate at")
+    contract_overrides: Optional[Dict[str, ContractOverride]] = Field(
+        None,
+        description="Optional contract state overrides. Maps contract addresses to override parameters."
+    )
     
     @field_validator("tx_hash")
     @classmethod
@@ -80,6 +101,25 @@ class TransactionAnalysisRequest(BaseModel):
         if len(v) != 66:
             raise ValueError("Transaction hash must be 66 characters (0x + 64 hex chars)")
         return v
+    
+    def to_contract_overrides_dict(self) -> Optional[Dict[str, Dict[str, Any]]]:
+        """Convert Pydantic model to dictionary format expected by analyzer."""
+        if not self.contract_overrides:
+            return None
+        
+        result = {}
+        for address, override in self.contract_overrides.items():
+            override_dict: Dict[str, Any] = {}
+            if override.storage:
+                override_dict["storage"] = override.storage
+            if override.code:
+                override_dict["code"] = override.code
+            if override.balance:
+                override_dict["balance"] = override.balance
+            if override_dict:
+                result[address] = override_dict
+        
+        return result if result else None
 
 
 class TransactionSummary(BaseModel):
@@ -245,6 +285,7 @@ async def analyze_transaction_endpoint(request: TransactionAnalysisRequest):
             chain_id=request.chain_id,
             tx_hash=request.tx_hash,
             block_number=request.block_number,
+            contract_overrides=request.to_contract_overrides_dict(),
         )
         
         # Create summary
@@ -304,6 +345,8 @@ async def analyze_transaction_get(
     Analyze an Ethereum transaction (GET endpoint).
     
     Same functionality as POST /analyze but using query parameters.
+    Note: Contract overrides are not supported in GET requests due to complexity.
+    Use POST /analyze for contract override functionality.
     
     **Example:**
     ```
@@ -321,6 +364,7 @@ async def analyze_transaction_get(
             chain_id=chain_id,
             tx_hash=tx_hash,
             block_number=block_number,
+            contract_overrides=None,  # GET requests don't support overrides
         )
         
         # Create summary

@@ -20,6 +20,7 @@ DEFAULT_RPC_MAPPING: Dict[int, str] = {
     42161: "https://arbitrum.llamarpc.com",  # Arbitrum
     43114: "https://avalanche.public-rpc.com",  # Avalanche
     8453: "https://base.llamarpc.com",  # Base
+    11155111: "https://0xrpc.io/sep",  # Sepolia Testnet
 }
 
 

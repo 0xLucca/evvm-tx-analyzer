@@ -36,6 +36,7 @@ class TenderlyClient:
         chain_id: int,
         tx_hash: str,
         block_number: Optional[int] = None,
+        contract_overrides: Optional[Dict[str, Dict[str, Any]]] = None,
     ) -> Dict[str, Any]:
         """
         Simulate a transaction using Tenderly by transaction hash.
@@ -48,6 +49,14 @@ class TenderlyClient:
             chain_id: The chain ID where the transaction exists
             tx_hash: The transaction hash to simulate
             block_number: Optional block number to simulate at
+            contract_overrides: Optional dictionary mapping contract addresses to override parameters.
+                Format: {
+                    "0xContractAddress": {
+                        "storage": {"0xSlot": "0xValue", ...},
+                        "code": "0xBytecode",
+                        "balance": "0xBalance"
+                    }
+                }
             
         Returns:
             Dictionary containing simulation results
@@ -65,6 +74,11 @@ class TenderlyClient:
         
         if block_number is not None:
             payload["block_number"] = block_number
+        
+        if contract_overrides:
+            # Validate and format contract overrides
+            state_objects = self._format_contract_overrides(contract_overrides)
+            payload["state_objects"] = state_objects
         
         try:
             response = requests.post(
@@ -85,6 +99,7 @@ class TenderlyClient:
         chain_id: int,
         tx_data: Dict[str, Any],
         block_number: int,
+        contract_overrides: Optional[Dict[str, Dict[str, Any]]] = None,
     ) -> Dict[str, Any]:
         """
         Simulate a transaction at a specific block number.
@@ -93,6 +108,14 @@ class TenderlyClient:
             chain_id: The chain ID
             tx_data: Transaction data dictionary
             block_number: Block number to simulate at
+            contract_overrides: Optional dictionary mapping contract addresses to override parameters.
+                Format: {
+                    "0xContractAddress": {
+                        "storage": {"0xSlot": "0xValue", ...},
+                        "code": "0xBytecode",
+                        "balance": "0xBalance"
+                    }
+                }
             
         Returns:
             Dictionary containing simulation results
@@ -114,6 +137,11 @@ class TenderlyClient:
             "block_number": block_number,
             "save": False,
         }
+        
+        if contract_overrides:
+            # Validate and format contract overrides
+            state_objects = self._format_contract_overrides(contract_overrides)
+            payload["state_objects"] = state_objects
         
         try:
             response = requests.post(
@@ -232,4 +260,84 @@ class TenderlyClient:
     def _format_validation_error(self, response: requests.Response) -> str:
         """Format validation error message."""
         return f"\n\nValidation error. Response: {response.text[:200]}"
+    
+    def _format_contract_overrides(
+        self, contract_overrides: Dict[str, Dict[str, Any]]
+    ) -> Dict[str, Dict[str, Any]]:
+        """
+        Format contract overrides for Tenderly API.
+        
+        Args:
+            contract_overrides: Dictionary mapping contract addresses to override parameters.
+                Format: {
+                    "0xContractAddress": {
+                        "storage": {"0xSlot": "0xValue", ...},
+                        "code": "0xBytecode",
+                        "balance": "0xBalance"
+                    }
+                }
+        
+        Returns:
+            Formatted state_objects dictionary for Tenderly API
+            
+        Raises:
+            ValueError: If contract address format is invalid
+        """
+        state_objects = {}
+        
+        for contract_address, override_params in contract_overrides.items():
+            # Validate and checksum the contract address
+            checksummed_address = self._validate_and_checksum_address(
+                contract_address, "contract_address"
+            )
+            
+            state_object: Dict[str, Any] = {}
+            
+            # Handle storage overrides
+            if "storage" in override_params:
+                storage = override_params["storage"]
+                if not isinstance(storage, dict):
+                    raise ValueError(
+                        f"Storage override for {contract_address} must be a dictionary"
+                    )
+                # Ensure storage slots are properly formatted
+                formatted_storage = {}
+                for slot, value in storage.items():
+                    # Validate slot format (should be hex string)
+                    if not isinstance(slot, str) or not slot.startswith("0x"):
+                        raise ValueError(
+                            f"Storage slot must be a hex string starting with 0x: {slot}"
+                        )
+                    # Validate value format (should be hex string)
+                    if not isinstance(value, str) or not value.startswith("0x"):
+                        raise ValueError(
+                            f"Storage value must be a hex string starting with 0x: {value}"
+                        )
+                    formatted_storage[slot] = value
+                state_object["storage"] = formatted_storage
+            
+            # Handle code override
+            if "code" in override_params:
+                code = override_params["code"]
+                if not isinstance(code, str) or not code.startswith("0x"):
+                    raise ValueError(
+                        f"Code override for {contract_address} must be a hex string starting with 0x"
+                    )
+                state_object["code"] = code
+            
+            # Handle balance override
+            if "balance" in override_params:
+                balance = override_params["balance"]
+                if isinstance(balance, int):
+                    balance = hex(balance)
+                elif not isinstance(balance, str) or not balance.startswith("0x"):
+                    raise ValueError(
+                        f"Balance override for {contract_address} must be a hex string or integer"
+                    )
+                state_object["balance"] = balance
+            
+            if state_object:
+                state_objects[checksummed_address] = state_object
+        
+        return state_objects
 
