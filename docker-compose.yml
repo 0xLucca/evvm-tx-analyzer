@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  tx-analyzer:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: tx-analyzer-api
+    ports:
+      - "8000:8000"
+    environment:
+      # Tenderly Configuration
+      - TENDERLY_ACCESS_KEY=${TENDERLY_ACCESS_KEY}
+      - TENDERLY_PROJECT_SLUG=${TENDERLY_PROJECT_SLUG}
+      - TENDERLY_USERNAME=${TENDERLY_USERNAME}
+      # OpenRouter Configuration
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      # Optional: Custom RPC endpoints
+      - CUSTOM_RPCS=${CUSTOM_RPCS:-}
+    env_file:
+      - .env
+    volumes:
+      # Mount .env file if it exists (optional, can use environment variables above)
+      - ./.env:/app/.env:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import requests; requests.get('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
