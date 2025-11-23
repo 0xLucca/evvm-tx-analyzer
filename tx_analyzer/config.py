@@ -14,6 +14,7 @@ load_dotenv()
 DEFAULT_RPC_MAPPING: Dict[int, str] = {
     1: "https://eth.llamarpc.com",  # Ethereum Mainnet
     11155111: "https://0xrpc.io/sep",  # Sepolia Testnet
+    16600: "https://evmrpc-testnet.0g.ai",  # 0G-Newton-Testnet
 }
 
 

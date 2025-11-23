@@ -161,6 +161,7 @@ The tool includes default RPC endpoints for Ethereum networks:
 |-------|----------|---------|
 | Ethereum | 1 | Mainnet |
 | Sepolia | 11155111 | Testnet |
+| 0G-Newton-Testnet | 16600 | Testnet |
 
 You can add custom RPC endpoints via the `CUSTOM_RPCS` environment variable:
 
